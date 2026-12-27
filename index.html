@@ -28,6 +28,7 @@
       </div>
 
       <div class="controls">
+        <span id="modeBadge" class="pill" style="display: none;">演示模式</span>
         <div class="btn-group" id="rangeGroup">
           <button data-hours="24" class="active">24小时</button>
           <button data-hours="72">72小时</button>
@@ -39,9 +40,131 @@
       </div>
     </header>
 
-    <main id="dashboardMain">
-      <p class="empty-state">初始化体征监测视图...</p>
-    </main>
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label"><span>最新心率</span><span id="hrUpdated">--</span></div>
+        <div class="kpi-value text-red"><span id="kpiHr">--</span><span class="kpi-unit">bpm</span></div>
+        <div class="kpi-sub" id="kpiHrSub">静息 -- · 区间 --</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label"><span>血氧饱和度 SpO2</span><span id="spo2Updated">--</span></div>
+        <div class="kpi-value text-cyan"><span id="kpiSpo2">--</span><span class="kpi-unit">%</span></div>
+        <div class="kpi-sub">正常参考 95%–100%</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label"><span>HRV 心率变异性</span><span id="hrvUpdated">--</span></div>
+        <div class="kpi-value text-purple"><span id="kpiHrv">--</span><span class="kpi-unit">ms</span></div>
+        <div class="kpi-sub">SDNN 自主神经恢复指标</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label"><span>呼吸频率 / 腕温</span><span id="respUpdated">--</span></div>
+        <div class="kpi-value text-green"><span id="kpiResp">--</span><span class="kpi-unit">次/分</span></div>
+        <div class="kpi-sub" id="kpiTempSub">睡眠腕温 -- °C</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label"><span>最近睡眠时长</span><span id="sleepBadge">--</span></div>
+        <div class="kpi-value text-indigo"><span id="kpiSleep">--</span></div>
+        <div class="kpi-sub" id="kpiSleepSub">深睡 -- · REM --</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label"><span>今日日常活动</span><span class="pill green">今日累计</span></div>
+        <div class="kpi-value text-amber"><span id="kpiSteps">--</span><span class="kpi-unit">步</span></div>
+        <div class="kpi-sub" id="kpiActivitySub">活动热量 -- kcal · 锻炼 -- min</div>
+      </div>
+    </section>
+
+    <!-- Main Charts & Tables -->
+    <section class="main-grid">
+      <div class="card col-8">
+        <div class="panel-header">
+          <div class="panel-title">❤️ 心率动态曲线 <span class="pill red" id="hrCountPill">0 条采样</span></div>
+          <div class="subtitle" id="hrRangeStats">最低 -- / 平均 -- / 最高 -- bpm</div>
+        </div>
+        <div class="chart-box tall">
+          <canvas id="hrChart"></canvas>
+        </div>
+        <div class="alert-list" id="hrAlerts"></div>
+      </div>
+
+      <div class="card col-4">
+        <div class="panel-header">
+          <div class="panel-title">🌙 睡眠分期时间轴</div>
+          <span class="pill blue" id="sleepWindowLabel">--</span>
+        </div>
+        <div class="sleep-bar-wrap">
+          <div class="hypnogram" id="sleepHypnogram">
+            <div class="empty-state">暂无睡眠分期数据</div>
+          </div>
+          <div class="sleep-legend">
+            <div class="legend-item">
+              <div class="legend-head"><span class="swatch" style="background: var(--indigo);"></span>深睡</div>
+              <div class="legend-val" id="slDeep">--</div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-head"><span class="swatch" style="background: var(--blue);"></span>核心</div>
+              <div class="legend-val" id="slCore">--</div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-head"><span class="swatch" style="background: var(--cyan);"></span>REM</div>
+              <div class="legend-val" id="slRem">--</div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-head"><span class="swatch" style="background: var(--orange);"></span>清醒</div>
+              <div class="legend-val" id="slAwake">--</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card col-6">
+        <div class="panel-header">
+          <div class="panel-title">🧬 进阶体征趋势</div>
+          <div class="btn-group" id="advMetricGroup">
+            <button data-metric="hrv_sdnn" class="active">HRV</button>
+            <button data-metric="spo2">血氧</button>
+            <button data-metric="respiratory_rate">呼吸</button>
+            <button data-metric="wrist_temperature">腕温</button>
+            <button data-metric="resting_heart_rate">静息心率</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="advChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-6">
+        <div class="panel-header">
+          <div class="panel-title">🏃 每日活动趋势</div>
+          <span class="pill">步数 &amp; 活动热量</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="activityChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card col-5">
+        <div class="panel-header">
+          <div class="panel-title">🏅 最近运动记录</div>
+        </div>
+        <div id="workoutTableWrap" class="table-scroll"></div>
+      </div>
+
+      <div class="card col-7">
+        <div class="panel-header">
+          <div class="panel-title">📡 后台 JSONL 同步日志</div>
+          <span class="pill">每 30 秒自动刷新</span>
+        </div>
+        <div id="syncTableWrap" class="table-scroll"></div>
+      </div>
+    </section>
   </div>
+
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>
