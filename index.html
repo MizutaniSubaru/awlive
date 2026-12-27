@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>awlive · Apple Watch 实时体征监测看板</title>
+  <link rel="stylesheet" href="./styles/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div id="authModal" class="modal-overlay">
+    <div class="modal-box">
+      <h2>需要访问口令</h2>
+      <p class="modal-desc">该体征看板已开启隐私保护，请输入查看口令（View Key）。</p>
+      <input id="viewKeyInput" type="password" placeholder="输入访问口令..." />
+      <button id="submitViewKeyBtn" class="primary-btn">进入看板</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span id="statusDot" class="pulse-dot offline"></span>
+        <div>
+          <h1>awlive · 实时体征监测看板</h1>
+          <div class="subtitle" id="syncMeta">正在连接遥测服务...</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="btn-group" id="rangeGroup">
+          <button data-hours="24" class="active">24小时</button>
+          <button data-hours="72">72小时</button>
+          <button data-hours="168">7天</button>
+          <button data-hours="720">30天</button>
+        </div>
+        <button id="refreshBtn" class="action-btn">刷新</button>
+        <button id="exportBtn" class="action-btn">导出 JSONL</button>
+      </div>
+    </header>
+
+    <main id="dashboardMain">
+      <p class="empty-state">初始化体征监测视图...</p>
+    </main>
+  </div>
+</body>
+</html>
